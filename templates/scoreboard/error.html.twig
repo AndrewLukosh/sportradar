@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Error - Football World Cup Score Board{% endblock %}
+
+{% block body %}
+    <div class="container">
+        <h1>❌ Error</h1>
+        
+        <div class="error-message">
+            {{ error }}
+        </div>
+
+        <div class="navigation">
+            <a href="{{ path('scoreboard_index') }}" class="btn">← Back to Score Board</a>
+            <a href="{{ path('scoreboard_demo') }}" class="btn btn-secondary">Try Demo</a>
+        </div>
+    </div>
+
+    <style>
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; text-align: center; }
+        .error-message { 
+            background: #f8d7da; 
+            border: 1px solid #f5c6cb; 
+            color: #721c24; 
+            padding: 20px; 
+            border-radius: 5px; 
+            margin: 20px 0; 
+        }
+        .navigation { margin: 30px 0; }
+        .btn { 
+            display: inline-block; 
+            padding: 10px 15px; 
+            margin: 5px; 
+            background: #007bff; 
+            color: white; 
+            text-decoration: none; 
+            border-radius: 5px; 
+        }
+        .btn-secondary { background: #6c757d; }
+    </style>
+{% endblock %}
