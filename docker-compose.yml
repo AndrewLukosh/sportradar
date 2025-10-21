@@ -1,19 +1,30 @@
+# Football World Cup Score Board
+# Docker Compose configuration - No local PHP installation required
+
 services:
   scoreboard:
-    build:
+    build: 
       context: .
       dockerfile: Dockerfile
-      target: production
     container_name: football-scoreboard
     ports:
-      - "8080:8000"
+      - "8085:8000"  # Host port 8085 maps to container port 8000
     environment:
-      APP_ENV: prod
-      APP_DEBUG: 0
+      - APP_ENV=prod
+      - APP_DEBUG=0
     restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/scoreboard"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 40s
+    volumes:
+      - ./var:/var/www/var          # Persist application cache and logs
+    networks:
+      - scoreboard_network
+    labels:
+      - "com.sportradar.service=football-scoreboard"
+      - "com.sportradar.version=1.0"
+
+
+# Custom network for the application
+networks:
+  scoreboard_network:
+    driver: bridge
+    labels:
+      - "com.sportradar.network=scoreboard"

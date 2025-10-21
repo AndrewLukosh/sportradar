@@ -1,40 +1,42 @@
+# Football World Cup Score Board
+# Docker image for running the scoreboard application without local PHP requirements
+
 FROM php:8.2-cli
 
-# Basic tools needed for any PHP project
-RUN apt-get update && apt-get install -y \
-    git \
-    unzip \
-    curl \
-    && rm -rf /var/lib/apt/lists/*
+LABEL maintainer="SportRadar Team"
+LABEL description="Football World Cup Score Board - No local PHP required"
+LABEL version="1.0"
 
-# We only need PDO for this simple scoreboard
+# Install system dependencies and certificates
+RUN apt-get update && apt-get install -y \
+    curl \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && update-ca-certificates
+
+# Install required PHP extensions
 RUN docker-php-ext-install pdo
 
-# Get composer - standard approach
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
-
+# Set working directory
 WORKDIR /var/www
 
-# Copy composer files first for better Docker layer caching
-COPY composer.json composer.lock* ./
-
-# Install PHP dependencies
-# Sometimes corporate networks have SSL issues, so we handle that
-RUN composer install --no-dev --optimize-autoloader || \
-    (composer config disable-tls true && \
-     composer config secure-http false && \
-     composer install --no-dev --optimize-autoloader)
-
-# Copy the rest of the application
+# Copy application files
 COPY . .
 
-# Fix permissions - web server needs to read files
-RUN chown -R www-data:www-data /var/www
+# Create necessary directories and set proper permissions
+RUN mkdir -p var/cache var/log && \
+    chown -R www-data:www-data /var/www && \
+    chmod -R 755 var/
 
-# Run as non-root for security
+# Switch to non-root user for security
 USER www-data
 
+# Expose port 8000 (internal container port)
 EXPOSE 8000
 
-# Start the built-in PHP server
-CMD ["php", "-S", "0.0.0.0:8000", "-t", "public"]
+# Health check to ensure application is running
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+    CMD curl -f http://localhost:8000/scoreboard || exit 1
+
+# Start the application directly with simple scoreboard
+CMD ["php", "-S", "0.0.0.0:8000", "-t", "public", "public/simple-scoreboard.php"]
