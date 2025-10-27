@@ -38,5 +38,5 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
     CMD curl -f http://localhost:8000/scoreboard || exit 1
 
-# Start the application directly with simple scoreboard
-CMD ["php", "-S", "0.0.0.0:8000", "-t", "public", "public/simple-scoreboard.php"]
+# Start the Symfony application
+CMD ["php", "-S", "0.0.0.0:8000", "-t", "public"]

@@ -29,4 +29,26 @@ class ScoreBoardController extends AbstractController
         ]);
     }
 
+    #[Route('/scoreboard/api/summary', name: 'scoreboard_api_summary')]
+    public function apiSummary(): JsonResponse
+    {
+        $games = $this->scoreBoardService->getSummary();
+
+        $data = array_map(function($game) {
+            return [
+                'id' => $game->getId(),
+                'homeTeam' => $game->getHomeTeam(),
+                'awayTeam' => $game->getAwayTeam(),
+                'homeScore' => $game->getHomeScore(),
+                'awayScore' => $game->getAwayScore(),
+                'totalScore' => $game->getTotalScore(),
+                'startedAt' => $game->getStartedAt()->format('Y-m-d H:i:s')
+            ];
+        }, $games);
+
+        return new JsonResponse([
+            'games' => $data,
+            'totalGames' => count($data)
+        ]);
+    }
 }

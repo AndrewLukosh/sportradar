@@ -1,6 +1,6 @@
 # Football World Cup Score Board
 
-A simple live football score board that displays matches and scores for the FIFA World Cup. This application runs entirely in Docker, so you don't need PHP installed on your machine.
+A simple live football score board library that manages matches and scores for the FIFA World Cup. This application provides a clean API for scoreboard operations and runs entirely in Docker - no local PHP installation required.
 
 ## Quick Start
 
@@ -18,7 +18,7 @@ docker-compose up -d --build
 docker-compose ps
 ```
 
-Open your browser and go to `http://localhost:8085`
+Open your browser and go to `http://localhost:8085` to see the scoreboard and API documentation.
 
 ## Requirements
 
@@ -28,7 +28,7 @@ Open your browser and go to `http://localhost:8085`
 
 ## Installation
 
-### Using Docker (Recommended)
+### Using Docker (Recommended - 100% Containerized)
 
 This is the simplest way to run the application since it doesn't require any local PHP setup:
 
@@ -45,41 +45,118 @@ docker-compose ps
 # View logs if needed
 docker-compose logs scoreboard
 
-# Test the endpoints
-curl http://localhost:8085/scoreboard
-curl http://localhost:8085/scoreboard/api/summary
+# Test the API
+curl http://localhost:8085/api/summary
 ```
-
-### Local Development
-
-If you prefer to run the application locally:
-
-**Requirements:**
-- PHP 8.1 or higher
-
-**Setup:**
-```bash
-php -S localhost:8000 -t public public/simple-scoreboard.php
-```
-
-Then open `http://localhost:8000` in your browser.
 
 ## Features
 
-The scoreboard supports these basic operations:
+The scoreboard library supports these operations:
 
-1. **Start a game** - Initialize a match between two teams with score 0-0
+1. **Start a game** - Initialize a match between two teams with initial score 0-0
 2. **Update score** - Modify the current score for any active game
-3. **Finish game** - Remove a completed match from the board
-4. **Get summary** - View all games sorted by total score, then by start time
+3. **Finish game** - Remove a completed match from the scoreboard
+4. **Get summary** - Retrieve all games ordered by:
+   - Total score (descending)
+   - Most recently started (for games with same total score)
 
 ## API Endpoints
 
-The application provides three endpoints:
+### GET /api/summary
+Get all active games with their current scores, ordered by total score (desc) and start time (desc).
 
-- `GET /scoreboard` - Main scoreboard page (HTML)
-- `GET /scoreboard/demo` - Same as above, shows sample data
-- `GET /scoreboard/api/summary` - Game data in JSON format
+**Example:**
+```bash
+curl http://localhost:8085/api/summary
+```
+
+**Response:**
+```json
+{
+  "games": [
+    {
+      "id": "game_123abc",
+      "homeTeam": "Uruguay",
+      "awayTeam": "Italy",
+      "homeScore": 6,
+      "awayScore": 6,
+      "totalScore": 12,
+      "startedAt": "2025-10-27 12:00:00"
+    }
+  ],
+  "totalGames": 5
+}
+```
+
+### POST /api/start
+Start a new game with initial score 0-0.
+
+**Parameters:**
+- `home_team` (required) - Name of the home team
+- `away_team` (required) - Name of the away team
+
+**Example:**
+```bash
+curl -X POST http://localhost:8085/api/start \
+  -d "home_team=Brazil" \
+  -d "away_team=Argentina"
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "gameId": "game_123abc",
+  "message": "Game started successfully"
+}
+```
+
+### POST /api/update
+Update the score of an existing game.
+
+**Parameters:**
+- `game_id` (required) - ID of the game to update
+- `home_score` (required) - New home team score
+- `away_score` (required) - New away team score
+
+**Example:**
+```bash
+curl -X POST http://localhost:8085/api/update \
+  -d "game_id=game_123abc" \
+  -d "home_score=3" \
+  -d "away_score=1"
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "message": "Score updated successfully"
+}
+```
+
+### POST /api/finish
+Finish a game and remove it from the scoreboard.
+
+**Parameters:**
+- `game_id` (required) - ID of the game to finish
+
+**Example:**
+```bash
+curl -X POST http://localhost:8085/api/finish \
+  -d "game_id=game_123abc"
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "message": "Game finished successfully"
+}
+```
+
+### GET /scoreboard
+View the scoreboard web interface with API documentation.
 
 ## Sample Data
 
@@ -142,13 +219,26 @@ To verify the application is working correctly:
 # Quick health check
 curl -I http://localhost:8085/scoreboard
 
-# Test all endpoints
-curl http://localhost:8085/scoreboard
-curl http://localhost:8085/scoreboard/demo
-curl http://localhost:8085/scoreboard/api/summary
+# Test the API summary endpoint
+curl http://localhost:8085/api/summary
+
+# Test starting a new game
+curl -X POST http://localhost:8085/api/start \
+  -d "home_team=Brazil" \
+  -d "away_team=Argentina"
+
+# Get the game ID from the response, then test updating the score
+curl -X POST http://localhost:8085/api/update \
+  -d "game_id=GAME_ID_HERE" \
+  -d "home_score=2" \
+  -d "away_score=1"
+
+# Test finishing a game
+curl -X POST http://localhost:8085/api/finish \
+  -d "game_id=GAME_ID_HERE"
 ```
 
-All endpoints should return HTTP 200. The `/scoreboard` and `/scoreboard/demo` endpoints return HTML, while `/scoreboard/api/summary` returns JSON data.
+All endpoints should return HTTP 200 (or 400 for validation errors). The `/scoreboard` endpoint returns HTML, while all `/api/*` endpoints return JSON data.
 
 ## Docker Commands
 
